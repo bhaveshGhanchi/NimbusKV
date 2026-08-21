@@ -9,6 +9,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"nimbusKV/internal/cluster"
 )
 
 func main() {
@@ -50,10 +52,10 @@ func main() {
 		path = fmt.Sprintf("kvstore_data_%s.json", *port)
 	}
 
-	node := NewNode(Config{
+	node := cluster.NewNode(cluster.Config{
 		URL:                adv,
 		DataFile:           path,
-		Seeds:              parsePeers(*peersFlag),
+		Seeds:              cluster.ParsePeers(*peersFlag),
 		HeartbeatInterval:  *heartbeat,
 		ElectionTimeoutMin: *electionMin,
 		ElectionTimeoutMax: *electionMax,

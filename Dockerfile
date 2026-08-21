@@ -2,7 +2,7 @@ FROM golang:1.26-alpine AS build
 WORKDIR /src
 COPY go.mod ./
 COPY . .
-RUN CGO_ENABLED=0 go build -o /nimbuskv .
+RUN CGO_ENABLED=0 go build -o /nimbuskv ./cmd/nimbuskv
 
 FROM alpine:3.21
 RUN apk add --no-cache ca-certificates

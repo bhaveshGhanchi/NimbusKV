@@ -1,4 +1,4 @@
-package main
+package cluster
 
 import (
 	"encoding/json"
@@ -60,7 +60,7 @@ func (n *Node) handlePut(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		n.mu.Lock()
-		needed := quorumSize(len(n.members))
+		needed := QuorumSize(len(n.members))
 		n.mu.Unlock()
 		if n.replicatePut(key, value) < needed {
 			http.Error(w, "Failed to replicate to majority of peers", http.StatusServiceUnavailable)
@@ -115,7 +115,7 @@ func (n *Node) handleDelete(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		n.mu.Lock()
-		needed := quorumSize(len(n.members))
+		needed := QuorumSize(len(n.members))
 		n.mu.Unlock()
 		if n.replicateDelete(key) < needed {
 			http.Error(w, "Failed to replicate delete to majority of peers", http.StatusServiceUnavailable)

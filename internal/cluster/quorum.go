@@ -1,15 +1,15 @@
-package main
+package cluster
 
 import "strings"
 
-func quorumSize(n int) int {
+func QuorumSize(n int) int {
 	if n == 0 {
 		return 1
 	}
 	return n/2 + 1
 }
 
-func parsePeers(raw string) []string {
+func ParsePeers(raw string) []string {
 	parts := strings.Split(raw, ",")
 	out := make([]string, 0, len(parts))
 	for _, part := range parts {

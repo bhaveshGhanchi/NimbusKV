@@ -25,17 +25,14 @@ Leader  ──heartbeat / vote / replicate──►  Follower
 quorum (n/2+1) then local commit + disk snapshot
 ```
 
-Each process is a `Node`:
+Each process is a `cluster.Node`:
 
-| Piece | File | Role |
+| Piece | Path | Role |
 |---|---|---|
-| In-memory map + RWMutex | `store.go` | Put/Get/Delete, tombstones, LWW merge |
-| Disk snapshot | `persistence.go` | Atomic write, legacy-file load |
-| Raft-style election | `election.go` | Terms, RequestVote, heartbeats |
-| Membership | `membership.go` | Join/leave, gossip member list on heartbeat |
-| Replication | `replication.go` | Parallel majority put/delete, dump sync |
-| HTTP API | `handler.go` | Client + cluster + internal RPCs |
-| Process wiring | `node.go`, `main.go` | Timeouts, advertise URL, graceful shutdown |
+| In-memory map + RWMutex | `internal/store` | Put/Get/Delete, tombstones, LWW merge |
+| Disk snapshot | `internal/persist` | Atomic JSON write, legacy-file load |
+| Election, membership, replication, HTTP | `internal/cluster` | Raft-style node + API |
+| Process entrypoint | `cmd/nimbuskv` | Flags, env, HTTP server, SIGINT |
 
 ### Consistency model
 
@@ -56,7 +53,7 @@ Requires Go 1.26+.
 Single node (becomes leader immediately, quorum 1):
 
 ```bash
-go run .
+go run ./cmd/nimbuskv
 curl 'http://localhost:8000/put?key=a&value=1'
 curl 'http://localhost:8000/get?key=a'
 curl 'http://localhost:8000/cluster'
@@ -67,9 +64,9 @@ Three-node cluster (three terminals):
 ```bash
 PEERS=http://localhost:8000,http://localhost:8001,http://localhost:8002
 
-go run . -port 8000 -advertise http://localhost:8000 -peers $PEERS
-go run . -port 8001 -advertise http://localhost:8001 -peers $PEERS
-go run . -port 8002 -advertise http://localhost:8002 -peers $PEERS
+go run ./cmd/nimbuskv -port 8000 -advertise http://localhost:8000 -peers $PEERS
+go run ./cmd/nimbuskv -port 8001 -advertise http://localhost:8001 -peers $PEERS
+go run ./cmd/nimbuskv -port 8002 -advertise http://localhost:8002 -peers $PEERS
 ```
 
 Then:
@@ -85,7 +82,7 @@ Each node writes `kvstore_data_<port>.json` in the working directory.
 Add a fourth node to a live cluster:
 
 ```bash
-go run . -port 8003 -advertise http://localhost:8003 \
+go run ./cmd/nimbuskv -port 8003 -advertise http://localhost:8003 \
   -peers http://localhost:8000,http://localhost:8001,http://localhost:8002
 ```
 
@@ -161,17 +158,16 @@ go test ./...
 ## Project layout
 
 ```text
-store.go           KV map, timestamps, tombstones
-persistence.go     Atomic JSON snapshot
-election.go        Terms, votes, heartbeats
-membership.go      Join / leave / cluster view
-replication.go     Parallel quorum replicate + dump sync
-handler.go         HTTP API
-node.go            Node lifecycle and timers
-main.go            Flags, env, HTTP server, SIGINT
-store_test.go      Unit tests for the map and disk
-handler_test.go    HTTP and redirect tests
-cluster_test.go    1- and 3-node election / failover
+cmd/nimbuskv/              process entrypoint (flags, HTTP server)
+internal/store/            in-memory KV map, timestamps, tombstones
+internal/persist/          atomic JSON snapshots
+internal/cluster/          node, election, membership, replication, HTTP API
+  node.go
+  election.go
+  membership.go
+  replication.go
+  handler.go
+  quorum.go
 ```
 
 ## Limitations (intentional)

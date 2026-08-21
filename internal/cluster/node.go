@@ -1,10 +1,13 @@
-package main
+package cluster
 
 import (
 	"math/rand"
 	"net/http"
 	"sync"
 	"time"
+
+	"nimbusKV/internal/persist"
+	"nimbusKV/internal/store"
 )
 
 type Role string
@@ -36,7 +39,7 @@ type Node struct {
 	cfg      Config
 	URL      string
 	dataFile string
-	store    *KVStore
+	store    *store.KVStore
 	client   *http.Client
 
 	mu              sync.Mutex
@@ -87,7 +90,7 @@ func NewNode(cfg Config) *Node {
 		cfg:      cfg,
 		URL:      cfg.URL,
 		dataFile: cfg.DataFile,
-		store:    NewKVStore(),
+		store:    store.New(),
 		client:   &http.Client{Timeout: cfg.ClientTimeout},
 		role:     RoleFollower,
 		members:  make(map[string]*Member),
@@ -97,6 +100,16 @@ func NewNode(cfg Config) *Node {
 	}
 	n.loadStore()
 	return n
+}
+
+func (n *Node) persistStore() {
+	n.persistMu.Lock()
+	defer n.persistMu.Unlock()
+	persist.Save(n.dataFile, n.store)
+}
+
+func (n *Node) loadStore() {
+	persist.Load(n.dataFile, n.store)
 }
 
 func (n *Node) Start() {
@@ -186,16 +199,6 @@ func (n *Node) run() {
 				n.startElection()
 			}
 		}
-	}
-}
-
-func (n *Node) resetElectionTimer() {
-	n.mu.Lock()
-	n.resetElectionTimeoutLocked()
-	n.mu.Unlock()
-	select {
-	case n.resetCh <- struct{}{}:
-	default:
 	}
 }
 

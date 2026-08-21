@@ -1,15 +1,17 @@
-package main
+package persist
 
 import (
 	"encoding/json"
 	"log"
 	"os"
 	"path/filepath"
+
+	"nimbusKV/internal/store"
 )
 
-const legacyDataFile = "kvstore_data.json"
+const LegacyDataFile = "kvstore_data.json"
 
-func persistSnapshot(path string, kv *KVStore) {
+func Save(path string, kv *store.KVStore) {
 	if path == "" {
 		return
 	}
@@ -30,13 +32,13 @@ func persistSnapshot(path string, kv *KVStore) {
 	}
 }
 
-func loadSnapshot(path string, kv *KVStore) {
+func Load(path string, kv *store.KVStore) {
 	if path == "" {
 		return
 	}
 	data, err := os.ReadFile(path)
 	if err != nil && os.IsNotExist(err) {
-		legacy := filepath.Join(filepath.Dir(path), legacyDataFile)
+		legacy := filepath.Join(filepath.Dir(path), LegacyDataFile)
 		if legacy != path {
 			data, err = os.ReadFile(legacy)
 		}
@@ -50,7 +52,7 @@ func loadSnapshot(path string, kv *KVStore) {
 		return
 	}
 
-	var snapshot map[string]Value
+	var snapshot map[string]store.Value
 	if err := json.Unmarshal(data, &snapshot); err != nil {
 		log.Printf("Failed to unmarshal data file: %v", err)
 		return
@@ -58,14 +60,4 @@ func loadSnapshot(path string, kv *KVStore) {
 
 	kv.Load(snapshot)
 	log.Printf("Loaded %d keys from data file", len(snapshot))
-}
-
-func (n *Node) persistStore() {
-	n.persistMu.Lock()
-	defer n.persistMu.Unlock()
-	persistSnapshot(n.dataFile, n.store)
-}
-
-func (n *Node) loadStore() {
-	loadSnapshot(n.dataFile, n.store)
 }

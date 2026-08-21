@@ -1,4 +1,4 @@
-package main
+package cluster
 
 import (
 	"encoding/json"
@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"nimbusKV/internal/store"
 )
 
 func leaderNode(t *testing.T) *Node {
@@ -195,7 +197,7 @@ func TestHandleDumpIncludesTombstones(t *testing.T) {
 		t.Fatalf("status = %d", rec.Code)
 	}
 
-	var snap map[string]Value
+	var snap map[string]store.Value
 	if err := json.Unmarshal(rec.Body.Bytes(), &snap); err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +250,7 @@ func TestSyncFromPeerAppliesTombstone(t *testing.T) {
 	n.store.Put("a", "old")
 
 	peer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]Value{
+		json.NewEncoder(w).Encode(map[string]store.Value{
 			"a": {Timestamp: 1 << 62, Deleted: true},
 		})
 	}))

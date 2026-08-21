@@ -1,4 +1,4 @@
-package main
+package cluster
 
 import (
 	"encoding/json"
@@ -10,6 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"nimbusKV/internal/store"
 )
 
 func (n *Node) replicateToPeer(peer, key, value string) bool {
@@ -98,7 +100,7 @@ func (n *Node) syncFromPeer(peer string) bool {
 	if resp.StatusCode != http.StatusOK {
 		return false
 	}
-	var data map[string]Value
+	var data map[string]store.Value
 	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
 		log.Printf("Failed to decode snapshot from %s: %v", peer, err)
 		return false

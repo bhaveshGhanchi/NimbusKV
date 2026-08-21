@@ -1,4 +1,4 @@
-package main
+package store
 
 import (
 	"sync"
@@ -16,7 +16,7 @@ type KVStore struct {
 	mu    sync.RWMutex
 }
 
-func NewKVStore() *KVStore {
+func New() *KVStore {
 	return &KVStore{
 		store: make(map[string]Value),
 	}

@@ -1,4 +1,4 @@
-package main
+package cluster
 
 import (
 	"bytes"
@@ -83,7 +83,7 @@ func (n *Node) startElection() {
 	if n.role != RoleCandidate || n.currentTerm != term {
 		return
 	}
-	needed := quorumSize(len(members))
+	needed := QuorumSize(len(members))
 	if int(votes) >= needed {
 		n.role = RoleLeader
 		n.leaderURL = n.URL
