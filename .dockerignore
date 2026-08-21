@@ -1,0 +1,5 @@
+nimbuskv
+nimbuskv.exe
+kvstore_data*.json
+*.tmp
+.DS_Store
