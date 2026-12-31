@@ -4,6 +4,8 @@ A small replicated key-value store in Go. Each node keeps data in memory, snapsh
 
 It is a learning / portfolio system, not a replacement for etcd or Redis. The interesting parts are leader election, membership, quorum writes, and crash-safe persistence — all in the Go standard library with no third-party dependencies.
 
+![NimbusKV architecture](docs/assets/architecture.svg)
+
 ## Highlights
 
 - **3-node cluster** with majority quorum (`n/2 + 1`). One node can die and the remaining **2 of 3** still elect a leader and accept writes.
