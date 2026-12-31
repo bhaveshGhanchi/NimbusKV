@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">NimbusKV replicated key-value store architecture</title>
+  <desc id="desc">Client writes through a leader to two followers, majority acknowledgement, and leader election after failure.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+    </marker>
+    <style>
+      .h{font:700 38px Inter,Arial,sans-serif;fill:#f8fafc}.sub{font:400 19px Inter,Arial,sans-serif;fill:#94a3b8}
+      .t{font:700 25px Inter,Arial,sans-serif;fill:#f8fafc}.b{font:400 18px Inter,Arial,sans-serif;fill:#cbd5e1}
+      .s{font:600 16px Inter,Arial,sans-serif;fill:#e2e8f0}.tiny{font:400 15px Inter,Arial,sans-serif;fill:#94a3b8}
+      .box{fill:#172033;stroke:#334155;stroke-width:2}.leader{fill:#0c2a3a;stroke:#38bdf8;stroke-width:3}
+      .green{fill:#0b2e25;stroke:#34d399;stroke-width:2}.amber{fill:#33270b;stroke:#fbbf24;stroke-width:2}
+    </style>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <text x="60" y="64" class="h">NimbusKV — Replicated Key-Value Store</text>
+  <text x="60" y="96" class="sub">Go, standard library only · Raft-style leader election · majority writes · crash-safe persistence</text>
+
+  <!-- Client -->
+  <rect x="450" y="128" width="300" height="92" rx="20" class="box"/>
+  <text x="552" y="166" class="t">Client</text>
+  <text x="500" y="196" class="b">PUT key = value</text>
+
+  <!-- Leader -->
+  <rect x="430" y="285" width="340" height="150" rx="24" class="leader"/>
+  <circle cx="478" cy="330" r="13" fill="#38bdf8"/>
+  <text x="505" y="340" class="t">Leader</text>
+  <text x="470" y="376" class="b">Append log entry</text>
+  <text x="470" y="402" class="tiny">Replicate to followers, commit on majority</text>
+
+  <!-- Followers -->
+  <rect x="130" y="500" width="320" height="112" rx="22" class="box"/>
+  <circle cx="175" cy="540" r="11" fill="#34d399"/>
+  <text x="198" y="549" class="t">Follower A</text>
+  <text x="165" y="582" class="tiny">Store log · ACK replication</text>
+
+  <rect x="750" y="500" width="320" height="112" rx="22" class="box"/>
+  <circle cx="795" cy="540" r="11" fill="#34d399"/>
+  <text x="818" y="549" class="t">Follower B</text>
+  <text x="785" y="582" class="tiny">Store log · ACK replication</text>
+
+  <!-- Arrows client leader -->
+  <path d="M600 220 V285" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrow)"/>
+  <text x="622" y="258" class="s">write</text>
+  <path d="M560 285 V220" stroke="#34d399" stroke-width="4" marker-end="url(#arrowGreen)"/>
+  <text x="455" y="258" class="s">committed</text>
+
+  <!-- Replication arrows -->
+  <path d="M500 435 C430 480 360 490 300 500" fill="none" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M700 435 C770 480 840 490 900 500" fill="none" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M350 500 C410 475 455 455 490 435" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrowGreen)"/>
+  <path d="M850 500 C790 475 745 455 710 435" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrowGreen)"/>
+  <text x="330" y="468" class="s">replicate</text>
+  <text x="790" y="468" class="s">replicate</text>
+
+  <!-- Majority badge -->
+  <rect x="430" y="458" width="340" height="48" rx="24" class="green"/>
+  <text x="472" y="489" class="s">Majority = leader + 1 follower</text>
+
+  <!-- Election -->
+  <rect x="845" y="150" width="295" height="150" rx="20" class="amber"/>
+  <text x="875" y="190" class="t">If leader fails</text>
+  <text x="875" y="222" class="b">Followers time out,</text>
+  <text x="875" y="248" class="b">start election, vote,</text>
+  <text x="875" y="274" class="b">new leader takes writes.</text>
+  <path d="M845 300 C800 350 780 390 770 435" fill="none" stroke="#fbbf24" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#arrowAmber)"/>
+
+  <!-- Left note -->
+  <rect x="60" y="150" width="295" height="150" rx="20" class="box"/>
+  <text x="90" y="190" class="t">Why it stays up</text>
+  <text x="90" y="222" class="b">One node can fail.</text>
+  <text x="90" y="248" class="b">Committed writes survive</text>
+  <text x="90" y="274" class="b">on a majority of nodes.</text>
+
+  <text x="60" y="650" class="tiny">Dynamic membership and snapshots supported. No external dependencies.</text>
+</svg>
